@@ -12,5 +12,3 @@ declare module '*?worker' {
   };
   export default WorkerFactory;
 }
-
-declare module 'monaco-editor/esm/vs/basic-languages/yaml/yaml.contribution';
