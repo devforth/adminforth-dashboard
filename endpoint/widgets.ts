@@ -127,6 +127,8 @@ function registerConfigureWidgetEndpoint(
     path: options.path,
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: options.description,
     request_schema: options.requestSchema,
@@ -167,6 +169,10 @@ export function registerWidgetEndpoints(
   server.endpoint({
     method: 'POST',
     path: '/dashboard/add_dashboard_widget',
+    agent: {
+      requiresHumanApproval: false,
+      callsExternalServices: false,
+    },
     description: 'Adds a new empty widget to a dashboard group. Superadmin only.',
     request_schema: GroupIdRequestZodSchema,
     response_schema: DashboardMutationResponseZodSchema,
@@ -220,6 +226,10 @@ export function registerWidgetEndpoints(
   server.endpoint({
     method: 'POST',
     path: '/dashboard/move_dashboard_widget',
+    agent: {
+      requiresHumanApproval: false,
+      callsExternalServices: false,
+    },
     description: 'Moves a dashboard widget up or down inside its group. Superadmin only.',
     request_schema: MoveWidgetRequestZodSchema,
     response_schema: DashboardMutationResponseZodSchema,
@@ -281,6 +291,8 @@ export function registerWidgetEndpoints(
     path: '/dashboard/remove_dashboard_widget',
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: 'Removes one dashboard widget by id. Superadmin only.',
     request_schema: WidgetIdRequestZodSchema,
@@ -326,6 +338,8 @@ export function registerWidgetEndpoints(
     path: '/dashboard/set_widget_config',
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: 'Replaces editable JSON configuration for a dashboard widget while preserving widget id, group id, and order. Superadmin only.',
     request_schema: SetWidgetConfigRequestZodSchema,
@@ -419,6 +433,7 @@ export function registerWidgetEndpoints(
     description: 'Loads widget data for one dashboard widget by dashboard slug and widget id.',
     agent: {
       onlyReadsData: true,
+      callsExternalServices: false,
     },
     request_schema: WidgetDataRequestZodSchema,
     response_schema: DashboardWidgetDataResponseZodSchema,

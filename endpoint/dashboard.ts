@@ -30,6 +30,8 @@ export function registerDashboardEndpoints(
     path: '/dashboard/set_dashboard_config',
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: 'Updates a dashboard label, slug, and sidebar icon. Available to configured dashboard editor roles.',
     request_schema: SetDashboardConfigRequestZodSchema,
@@ -62,6 +64,7 @@ export function registerDashboardEndpoints(
     description: 'Loads one dashboard configuration by slug for rendering or editing.',
     agent: {
       onlyReadsData: true,
+      callsExternalServices: false,
     },
     request_schema: SlugRequestZodSchema,
     response_schema: z.unknown(),
@@ -95,6 +98,7 @@ export function registerDashboardEndpoints(
     description: 'Returns dashboard slugs and labels for configured dashboard viewer and editor roles.',
     agent: {
       onlyReadsData: true,
+      callsExternalServices: false,
     },
     request_schema: undefined,
     response_schema: GetSlugsResponseZodSchema,

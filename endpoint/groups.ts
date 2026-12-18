@@ -36,6 +36,10 @@ export function registerGroupEndpoints(
   server.endpoint({
     method: 'POST',
     path: '/dashboard/add_dashboard_group',
+    agent: {
+      requiresHumanApproval: false,
+      callsExternalServices: false,
+    },
     description: 'Adds a new group to a dashboard configuration. Superadmin only.',
     request_schema: SlugRequestZodSchema,
     response_schema: DashboardMutationResponseZodSchema,
@@ -75,6 +79,8 @@ export function registerGroupEndpoints(
     path: '/dashboard/set_dashboard_group_config',
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: 'Replaces editable JSON configuration for a dashboard group while preserving group id and order. Superadmin only.',
     request_schema: SetGroupConfigRequestZodSchema,
@@ -126,6 +132,10 @@ export function registerGroupEndpoints(
   server.endpoint({
     method: 'POST',
     path: '/dashboard/move_dashboard_group',
+    agent: {
+      requiresHumanApproval: false,
+      callsExternalServices: false,
+    },
     description: 'Moves a dashboard group up or down in its dashboard. Superadmin only.',
     request_schema: MoveGroupRequestZodSchema,
     response_schema: DashboardMutationResponseZodSchema,
@@ -180,6 +190,8 @@ export function registerGroupEndpoints(
     path: '/dashboard/remove_dashboard_group',
     agent: {
       requiresHumanApproval: ctx.agentEditsRequireApproval,
+      idempotent: true,
+      callsExternalServices: false,
     },
     description: 'Removes a dashboard group and all widgets inside it. Superadmin only.',
     request_schema: GroupIdRequestZodSchema,
