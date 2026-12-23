@@ -94,7 +94,7 @@ export default class DashboardPlugin extends AdminForthPlugin {
                   itemId: `dashboard-${dashboard.id}`,
                   type: 'page',
                   label: dashboard.label,
-                  icon: config?.icon ?? DASHBOARD_MENU_ICON,
+                  icon: config?.icon === '' || /.:./.test(config?.icon) ? config.icon : DASHBOARD_MENU_ICON,
                   url: `/dashboard/${dashboard.slug}`,
                 };
               }),

@@ -154,6 +154,10 @@ function subtractDuration(now: Date, duration: string) {
     date.setUTCFullYear(date.getUTCFullYear() - amount);
   }
 
+  if ((unit === 'mo' || unit === 'y') && date.getUTCDate() !== now.getUTCDate()) {
+    date.setUTCDate(0);
+  }
+
   return date;
 }
 

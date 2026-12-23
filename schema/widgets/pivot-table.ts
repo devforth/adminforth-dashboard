@@ -7,8 +7,8 @@ import {
 } from './common.js'
 
 export const PivotTableViewConfigSchema = z.object({
-  rows: z.array(ChartFieldRefSchema).min(1),
-  columns: z.array(ChartFieldRefSchema).optional(),
+  rows: z.array(z.union([z.string(), ChartFieldRefSchema])).min(1),
+  columns: z.array(z.union([z.string(), ChartFieldRefSchema])).optional(),
   values: z.array(z.object({
     field: z.string(),
     label: z.string().optional(),

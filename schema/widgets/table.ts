@@ -6,7 +6,7 @@ import {
 } from './common.js'
 
 export const TableViewConfigSchema = z.object({
-  columns: z.array(ChartFieldRefSchema).optional(),
+  columns: z.array(z.union([z.string(), ChartFieldRefSchema])).optional(),
   pagination: z.boolean().optional(),
   page_size: z.number().int().positive().optional(),
 }).strict()
