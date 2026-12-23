@@ -113,7 +113,8 @@ class ResourceDataAccess {
     const query: DashboardListQuery = {
       resourceId,
       source: 'list',
-      filters: getAdminForthFilters(filters),
+      // core can not nest an empty group
+      filters: [getAdminForthFilters(filters)].flat().filter((filter) => !('subFilters' in filter) || filter.subFilters.length),
     };
     const { allowedActions } = await interpretResource(
       this.adminUser,
@@ -129,6 +130,7 @@ class ResourceDataAccess {
       );
     }
 
+    Object.assign(query, { filtersTools: createFiltersTools(query) });
     for (const hook of resource.hooks?.list?.beforeDatasourceRequest ?? []) {
       const result = await hook({
         resource,
@@ -758,8 +760,8 @@ function sortRows(rows: Record<string, unknown>[], orderBy: QueryOrderByItem[] =
 }
 
 function compareValues(left: unknown, right: unknown) {
-  if (typeof left === 'number' && typeof right === 'number') {
-    return left - right;
+  if ([left, right].every((value) => value !== null && value !== '' && !Number.isNaN(Number(value)))) {
+    return Number(left) - Number(right);
   }
 
   return String(left ?? '').localeCompare(String(right ?? ''));
@@ -797,7 +799,7 @@ function isAggregateQuery(query: ResourceQueryConfig) {
 }
 
 function getSingleAggregateSelectItem(query: ResourceQueryConfig) {
-  if (query.group_by?.length) {
+  if (query.group_by?.length || (query.calcs?.length && !query.sparkline)) {
     return undefined;
   }
 
@@ -923,7 +925,7 @@ function toAggregationRule(item: QueryAggregateSelectItem): AggregateRule {
 function extractAggregateGroupValues(row: Record<string, unknown>, groupBy: EffectiveGroupByItem[]) {
   return Object.fromEntries(groupBy.map((item) => [
     item.as,
-    formatGroupValue(row[item.as], item.grain),
+    formatGroupValue(row[item.as], item.grain === 'week' ? 'day' : item.grain),
   ]));
 }
 

@@ -130,7 +130,7 @@ const firstYField = computed(() => {
 const xField = computed(() => resolveChartDimensionField(chartConfig.value?.x?.field, columns.value[0]))
 const yField = computed(() => firstYField.value || columns.value[1])
 const labelField = computed(() => resolveChartDimensionField(chartConfig.value?.label?.field, columns.value[0] || 'name'))
-const valueField = computed(() => chartConfig.value?.value?.field || columns.value[1] || 'value')
+const valueField = computed(() => chartConfig.value?.value?.field || columns.value.slice(1).find((column) => !['name', 'resource'].includes(column)) || columns.value[1] || 'value')
 const pieRows = computed(() => rows.value)
 const pieLabelField = computed(() => labelField.value)
 const pieValueField = computed(() => valueField.value)

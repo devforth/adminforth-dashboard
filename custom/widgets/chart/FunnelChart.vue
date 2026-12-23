@@ -113,7 +113,7 @@ const funnelRows = computed(() => {
     groupedRows.set(label, item)
   }
 
-  const rows = Array.from(groupedRows.values()).filter((row) => row.value > 0)
+  const rows = Array.from(groupedRows.values()).filter((row) => row.value >= 0)
 
   return props.labelField === 'name'
     ? rows
