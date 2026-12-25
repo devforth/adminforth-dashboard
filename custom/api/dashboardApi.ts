@@ -171,7 +171,7 @@ async function postDashboardEndpoint(path: string, body: Record<string, unknown>
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'accept-language': localStorage.getItem('af_lang') || 'en',
+      'accept-language': localStorage.getItem('afLanguage') || 'en',
     },
     body: JSON.stringify(body),
   })

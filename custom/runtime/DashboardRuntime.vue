@@ -251,7 +251,7 @@ async function saveEditor() {
       await dashboardApi.setWidgetConfig(
         props.dashboardSlug,
         target.id,
-        serializeDashboardWidgetConfigForEditor(config as DashboardWidgetConfig),
+        config instanceof Object ? serializeDashboardWidgetConfigForEditor(config as DashboardWidgetConfig) : config,
       )
       await refreshDashboardConfig()
     }

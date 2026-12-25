@@ -89,7 +89,7 @@ function countFractionDigits(value: number) {
 }
 
 function normalizeDisplayValue(value: number, useWholeNumbers: boolean) {
-  return useWholeNumbers ? Math.trunc(value) : value
+  return useWholeNumbers ? Math.round(value) : value
 }
 
 watch(

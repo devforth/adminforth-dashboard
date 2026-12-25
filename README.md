@@ -107,6 +107,7 @@ type QueryConfig = {
     select: Array<{ agg: 'sum' | 'count' | 'count_distinct' | 'avg' | 'min' | 'max' | 'median'; field?: string; as: string; filters?: DashboardFilter | DashboardFilter[] }>
     filters?: DashboardFilter | DashboardFilter[]
   }>
+  bucket?: { field: string; buckets: Array<{ label: string; min?: number; max?: number }> }
   calcs?: Array<{ calc: string; as: string }>
   order_by?: Array<{ field: string; direction?: 'asc' | 'desc' }>
   limit?: number

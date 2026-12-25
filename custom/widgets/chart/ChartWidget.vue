@@ -163,7 +163,8 @@ const barRows = computed(() => {
   return buckets.map((bucket) => ({
     label: bucket.label,
     count: rows.value.filter((row) => {
-      const value = toFiniteNumber(row[bucketField])
+      // an empty value is no 0, so it is in no bucket with a limit, as in query.bucket
+      const value = (row[bucketField] ?? '') === '' ? NaN : toFiniteNumber(row[bucketField])
       return (bucket.min === undefined || value >= bucket.min)
         && (bucket.max === undefined || value < bucket.max)
     }).length,

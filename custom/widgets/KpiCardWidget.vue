@@ -23,7 +23,7 @@
         </div>
         <svg
           v-if="sparklinePoints"
-          class="h-12 w-full overflow-visible"
+          class="h-12 w-full overflow-visible text-lightPrimary dark:text-darkPrimary"
           viewBox="0 0 100 32"
           preserveAspectRatio="none"
           aria-hidden="true"
