@@ -136,7 +136,8 @@ const formattedMaxValue = computed(() => {
 })
 const progress = computed(() => {
   const range = maxValue.value - minValue.value
-  return range > 0 ? Math.min(Math.max((value.value - minValue.value) / range, 0), 1) : 0
+  const progressValue = toFiniteNumber(firstRow.value[gaugeConfig.value?.progress?.value_field ?? ''] ?? value.value)
+  return range > 0 ? Math.min(Math.max((progressValue - minValue.value) / range, 0), 1) : 0
 })
 const radius = 72
 const circumference = Math.PI * radius

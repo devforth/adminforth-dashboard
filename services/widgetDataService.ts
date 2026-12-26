@@ -282,6 +282,7 @@ export async function getWidgetData(
     widget.query,
     options.variables ?? {},
     new ResourceDataAccess(adminforth, options.adminUser, options.request),
+    widget.target === 'table',
   );
 
   if (widget.target !== 'table' || !options.pagination) {
@@ -412,6 +413,7 @@ async function getQueryWidgetData(
   query: QueryConfig,
   variables: DashboardVariables,
   access: ResourceDataAccess,
+  isTable: boolean,
 ): Promise<DashboardWidgetData> {
   if (isStepsQuery(query)) {
     return getStepsQueryData(adminforth, query, variables, access);
@@ -434,7 +436,7 @@ async function getQueryWidgetData(
   const slicedRows = typeof query.limit === 'number'
     ? orderedRows.slice(query.offset ?? 0, (query.offset ?? 0) + query.limit)
     : orderedRows.slice(query.offset ?? 0);
-  const columns = getColumns(slicedRows, query);
+  const columns = getColumns(slicedRows, query, isTable);
 
   if (isAggregateQuery(query)) {
     const values = slicedRows.length === 1 ? slicedRows[0] : undefined;
@@ -777,10 +779,10 @@ function getBackendSort(orderBy: QueryOrderByItem[] | undefined) {
     : Sorts.DESC(order.field));
 }
 
-function getColumns(rows: Record<string, unknown>[], query: ResourceQueryConfig) {
+function getColumns(rows: Record<string, unknown>[], query: ResourceQueryConfig, isTable: boolean) {
   const selectColumns = [
     ...(query.group_by ?? []).map(getGroupByAlias),
-    ...(query.select ?? []).map(getSelectAlias),
+    ...(query.select ?? (isTable && !query.group_by?.length ? getDefaultSelect(rows) : [])).map(getSelectAlias),
     ...(query.calcs ?? []).map((item) => item.as),
   ].filter(Boolean);
 

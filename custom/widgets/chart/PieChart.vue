@@ -6,7 +6,7 @@
   >
     <div
       ref="chartEl"
-      class="relative mx-auto grid min-h-0 w-full place-items-center overflow-hidden"
+      class="relative mx-auto grid h-full min-h-0 w-full place-items-center overflow-hidden"
     >
       <svg
         v-if="size > 0"

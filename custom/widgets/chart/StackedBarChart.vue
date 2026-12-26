@@ -89,7 +89,7 @@
       <div
         v-if="tooltip"
         class="pointer-events-none fixed z-[1000] min-w-44 rounded-lg bg-lightDropdownOptionsBackground px-3 py-2 text-xs leading-5 text-lightDropdownOptionsText shadow-popover dark:bg-darkDropdownOptionsBackground dark:text-darkDropdownOptionsText dark:shadow-darkPopover"
-        :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
+        :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px`, transform: `translate(max(${-tooltip.x}px, min(0px, 100vw - 100% - ${tooltip.x + 16}px)), max(${-tooltip.y}px, min(0px, 100vh - 100% - ${tooltip.y + 8}px)))` }"
       >
         <div
           v-for="line in tooltip.lines"

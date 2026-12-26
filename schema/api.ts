@@ -195,6 +195,7 @@ export const ConfigurableWidgetConfigSchema = z.union([
   ConfigurableGaugeCardWidgetConfigSchema,
   ConfigurableChartWidgetConfigSchema,
   ConfigurablePivotTableWidgetConfigSchema,
+  WidgetEditableBaseSchema.extend({ target: z.literal('empty') }),
 ])
 
 export const SetWidgetConfigRequestZodSchema = z.object({
