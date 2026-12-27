@@ -77,6 +77,7 @@ const props = withDefaults(defineProps<{
   rows: Record<string, unknown>[]
   labelField: string
   valueField: string
+  keepOrder?: boolean
   colors?: string[]
   format?: ValueFormat
   height?: number
@@ -115,7 +116,7 @@ const funnelRows = computed(() => {
 
   const rows = Array.from(groupedRows.values()).filter((row) => row.value >= 0)
 
-  return props.labelField === 'name'
+  return props.keepOrder || props.labelField === 'name'
     ? rows
     : rows.sort((left, right) => right.value - left.value)
 })

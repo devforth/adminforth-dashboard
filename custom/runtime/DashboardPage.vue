@@ -21,10 +21,11 @@
       class="p-4"
     >
       <p class="text-sm text-lightDanger dark:text-darkDanger">
-        Failed to load dashboard
+        {{ refusal || 'Failed to load dashboard' }}
       </p>
 
       <Button
+        v-if="!refusal"
         type="button"
         variant="secondary"
         class="mt-3"
@@ -96,6 +97,10 @@ const {
   error,
   refetch,
 } = useDashboardConfig(dashboardSlug)
+
+// a retry can not help when the dashboard was deleted or the user may not open it
+const refusal = computed(() => ['Dashboard not found', 'Dashboard access is not allowed']
+  .find((message) => message === (error.value as Error | null)?.message))
 
 const canEditDashboard = computed(() => {
   return dashboard.value?.canEdit === true

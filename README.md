@@ -54,7 +54,7 @@ Each widget has common fields:
 | `label` | Optional widget title. |
 | `target` | Widget type: `table`, `chart`, `kpi_card`, `pivot_table`, or `gauge_card`. |
 | `order` | Widget order inside its group. |
-| `variables` | Optional widget variables passed to widget data loading. Variables are not available inside `query.calcs`. |
+| `variables` | Optional constants of this widget. A calc reads them with `lookup($variables.path, field, default)`, for example `value * lookup($variables.price_multipliers, resource, 1)`. |
 | `size` | Preset width: `small`, `medium`, `large`, `wide`, or `full`. |
 | `width`, `height`, `min_width`, `max_width` | Optional explicit layout constraints. Without `height`, charts, tables and pivot tables are 400px tall, and KPI and gauge cards fit their content. |
 | `query` | Data query definition. |
@@ -114,9 +114,11 @@ type QueryConfig = {
   offset?: number
   formatting?: Record<string, JsonValue>
 }
+```
 
 `source: 'steps'` returns one aggregate row per step by default. Each step supports aggregate `select` items plus optional `filters`; it does not support per-step `field` selects, `calc` selects, or `group_by`. Add `query.bucket` when multiple resources need the same numeric buckets, for example a stacked bar distribution by price range.
 
+```ts
 type DashboardFilter =
   | { and: DashboardFilter[] }
   | { or: DashboardFilter[] }

@@ -14,18 +14,21 @@ export function useDashboardConfig(slug: Ref<string>) {
       return null
     }
 
+    const requestedSlug = slug.value
     isFetching.value = true
     if (data.value === null) {
       isLoading.value = true
     }
 
     try {
-      const response = await dashboardApi.getDashboardConfig(slug.value)
-      data.value = response
-      error.value = null
+      const response = await dashboardApi.getDashboardConfig(requestedSlug)
+      if (requestedSlug === slug.value) {
+        data.value = response
+        error.value = null
+      }
       return response
     } catch (e) {
-      error.value = e
+      if (requestedSlug === slug.value) error.value = e
       throw e
     } finally {
       isFetching.value = false

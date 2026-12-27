@@ -150,20 +150,22 @@ const pieRows = computed(() => {
 })
 
 const total = computed(() => pieRows.value.reduce((sum, row) => sum + row.value, 0))
+// The ring can not show a negative group, so the shares are parts of the positive groups only
+const positiveTotal = computed(() => pieRows.value.reduce((sum, row) => sum + Math.max(row.value, 0), 0))
 
 const slices = computed(() => {
   let offset = 0
 
   return pieRows.value.map((row, index) => {
     const value = row.value
-    const share = total.value > 0 ? value / total.value : 0
+    const share = value > 0 ? value / positiveTotal.value : 0
     const percent = share * 100
     const slice = {
       id: `${row.label}-${index}`,
       label: row.label,
       value,
       share,
-      percentLabel: `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(percent)}%`,
+      percentLabel: value < 0 ? '–' : `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(percent)}%`,
       dashArray: `${Math.max(percent - 0.6, 0)} ${100 - Math.max(percent - 0.6, 0)}`,
       dashOffset: -offset,
       color: props.colors?.[index] || CHART_COLORS[index % CHART_COLORS.length],

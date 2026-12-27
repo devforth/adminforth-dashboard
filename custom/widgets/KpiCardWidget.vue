@@ -113,7 +113,7 @@ const label = computed(() => kpiConfig.value?.subtitle?.field
       .filter(Boolean)
       .join(': ')
   : kpiConfig.value?.subtitle?.text)
-const formattedValue = computed(() => `${kpiConfig.value?.value.prefix ?? ''}${formatValue(value.value, kpiConfig.value?.value.format)}${kpiConfig.value?.value.suffix ?? ''}`)
+const formattedValue = computed(() => `${kpiConfig.value?.value.prefix ?? ''}${formatValue(firstRow.value[valueField.value], kpiConfig.value?.value.format)}${kpiConfig.value?.value.suffix ?? ''}`)
 const comparisonValue = computed(() => kpiConfig.value?.comparison?.field
   ? value.value - toFiniteNumber(firstRow.value[kpiConfig.value.comparison.field])
   : 0)

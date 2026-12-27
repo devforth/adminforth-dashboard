@@ -293,6 +293,6 @@ function getBarTooltipLines(bar: StackedBarTooltipBar) {
 }
 
 function formatSeriesLabel(value: unknown) {
-  return typeof value === 'string' ? value : String(value)
+  return typeof value === 'string' ? value : String(value ?? 'Unset')
 }
 </script>

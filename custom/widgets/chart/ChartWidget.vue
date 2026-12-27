@@ -41,6 +41,7 @@
         :rows="rows"
         :label-field="labelField"
         :value-field="valueField"
+        :keep-order="Boolean(widget.query.order_by?.length)"
         :colors="chartConfig.colors"
         :format="valueFormat"
         :height="chartHeight"

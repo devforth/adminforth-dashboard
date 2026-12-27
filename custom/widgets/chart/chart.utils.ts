@@ -53,6 +53,11 @@ export function formatValue(
   format: ValueFormat = 'number',
   options: { compact?: boolean, compactTemplate?: boolean } = {},
 ) {
+  // the minimum or maximum of a date or text column
+  if (typeof rawValue === 'string' && Number.isNaN(Number(rawValue))) {
+    return Number.isNaN(Date.parse(rawValue)) ? rawValue : formatChartLabel(rawValue)
+  }
+
   const value = toFiniteNumber(rawValue)
   const formatOptions = options.compact
     ? {
@@ -164,14 +169,14 @@ function formatDateKey(value: string, dayOptions: Intl.DateTimeFormatOptions) {
 
 export function formatChartLabel(value: unknown) {
   if (typeof value !== 'string') {
-    return String(value)
+    return String(value ?? 'Unset')
   }
 
   return formatDateKey(value, { year: 'numeric', month: 'short', day: '2-digit' })
 }
 
 export function formatChartAxisLabel(value: unknown, maxLength = 12) {
-  const label = formatDateKey(String(value), { month: 'short', day: 'numeric' })
+  const label = formatDateKey(String(value ?? 'Unset'), { month: 'short', day: 'numeric' })
 
   if (label.length <= maxLength) {
     return label
