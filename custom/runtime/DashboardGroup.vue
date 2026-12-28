@@ -1,7 +1,7 @@
 <template>
   <section class="af-dashboard-group">
     <header class="af-dashboard-group-header mb-3 flex min-h-7 items-center justify-between gap-2">
-      <h2 class="min-w-0 truncate text-base font-semibold tracking-tight text-lightCardTitle dark:text-darkCardTitle">
+      <h2 class="min-w-0 truncate text-base font-semibold tracking-tight text-text">
         {{ group.label }}
       </h2>
 
@@ -46,7 +46,7 @@
 
       <div
         v-if="!widgets.length"
-        class="flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-lightCardBorder text-sm text-lightCardDescription dark:border-darkCardBorder dark:text-darkCardDescription"
+        class="flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-border text-sm text-text-muted"
       >
         No widgets yet
       </div>

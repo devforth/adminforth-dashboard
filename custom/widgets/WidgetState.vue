@@ -11,14 +11,14 @@
 
   <p
     v-else-if="error"
-    class="text-sm text-lightDanger dark:text-darkDanger"
+    class="text-sm text-danger"
   >
     {{ error }}
   </p>
 
   <p
     v-else-if="isEmpty"
-    class="text-sm text-lightCardDescription dark:text-darkCardDescription"
+    class="text-sm text-text-muted"
   >
     No data available
   </p>

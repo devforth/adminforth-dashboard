@@ -21,7 +21,7 @@
           :cx="center"
           :cy="center"
           :r="radius"
-          class="text-lightCardBorder dark:text-darkCardBorder"
+          class="text-border"
           fill="none"
           stroke="currentColor"
           :stroke-width="strokeWidth"
@@ -50,10 +50,10 @@
         class="absolute inset-0 grid place-items-center text-center"
       >
         <div>
-          <div class="text-2xl font-semibold tabular-nums text-lightCardTitle dark:text-darkCardTitle">
+          <div class="text-2xl font-semibold tabular-nums text-text">
             {{ formatValue(total, format, { compact: true }) }}
           </div>
-          <div class="text-xs text-lightCardDescription dark:text-darkCardDescription">
+          <div class="text-xs text-text-muted">
             Total
           </div>
         </div>
@@ -74,7 +74,7 @@
             class="h-3 w-3 shrink-0 rounded-full"
             :style="{ backgroundColor: slice.color }"
           />
-          <span class="truncate font-medium text-lightCardTitle dark:text-darkCardTitle">
+          <span class="truncate font-medium text-text">
             {{ slice.label }}
           </span>
         </div>
@@ -84,10 +84,10 @@
           class="text-right"
           :class="isCompact ? 'flex items-baseline gap-1.5' : ''"
         >
-          <div class="font-semibold text-lightCardTitle dark:text-darkCardTitle">
+          <div class="font-semibold text-text">
             {{ slice.percentLabel }}
           </div>
-          <div class="text-xs text-lightCardDescription dark:text-darkCardDescription">
+          <div class="text-xs text-text-muted">
             {{ formatValue(slice.value, format) }}
           </div>
         </div>

@@ -20,7 +20,7 @@ const DEFAULT_DASHBOARD_CONFIG = {
 };
 
 const DASHBOARD_MENU_ICON = 'lucide:chart-pie';
-// the previous default, still declared so dashboards which store it in their config keep their menu icon
+// the previous default, dashboards which store it in their config show the current one
 const LEGACY_DASHBOARD_MENU_ICON = 'flowbite:chart-pie-solid';
 
 export default class DashboardPlugin extends AdminForthPlugin {
@@ -94,7 +94,7 @@ export default class DashboardPlugin extends AdminForthPlugin {
                   itemId: `dashboard-${dashboard.id}`,
                   type: 'page',
                   label: dashboard.label,
-                  icon: config?.icon ?? DASHBOARD_MENU_ICON,
+                  icon: !config?.icon || config.icon === LEGACY_DASHBOARD_MENU_ICON ? DASHBOARD_MENU_ICON : config.icon,
                   url: `/dashboard/${dashboard.slug}`,
                 };
               }),
@@ -103,7 +103,7 @@ export default class DashboardPlugin extends AdminForthPlugin {
           },
         ];
       }, {
-        icons: [DASHBOARD_MENU_ICON, LEGACY_DASHBOARD_MENU_ICON],
+        icons: [DASHBOARD_MENU_ICON],
       });
     }
 

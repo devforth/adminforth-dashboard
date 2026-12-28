@@ -59,7 +59,7 @@
 
       <p
         v-else
-        class="text-sm text-lightCardDescription dark:text-darkCardDescription"
+        class="text-sm text-text-muted"
       >
         Unsupported chart type
       </p>

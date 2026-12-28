@@ -7,16 +7,16 @@
     >
       <!-- the table reaches the edges of the card, so its row lines run through the whole card -->
       <div class="-mx-4 -mb-4 min-h-0 flex-1 overflow-auto">
-        <table class="af-dashboard-pivot-table w-full min-w-max border-collapse text-left text-[13px] text-lightTableText dark:text-darkTableText">
-          <thead class="sticky top-0 bg-lightCardBackground dark:bg-darkCardBackground">
+        <table class="af-dashboard-pivot-table w-full min-w-max border-collapse text-left text-[13px] text-text-secondary">
+          <thead class="sticky top-0 bg-surface">
             <tr>
-              <th class="border-b border-lightTableBorder px-4 py-2 text-xs font-medium text-lightTableHeadingText dark:border-darkTableBorder dark:text-darkTableHeadingText">
+              <th class="border-b border-border px-4 py-2 text-xs font-medium text-text-secondary">
                 {{ formatFieldName(rowField) }}
               </th>
               <th
                 v-for="column in pivotColumnLabels"
                 :key="column"
-                class="border-b border-lightTableBorder px-4 py-2 text-right text-xs font-medium text-lightTableHeadingText dark:border-darkTableBorder dark:text-darkTableHeadingText"
+                class="border-b border-border px-4 py-2 text-right text-xs font-medium text-text-secondary"
               >
                 {{ shouldRenderAggregateMatrix ? formatFieldName(column) : column }}
               </th>
@@ -26,9 +26,9 @@
             <tr
               v-for="row in pivotRows"
               :key="String(row.label)"
-              class="border-b border-lightTableBorder last:border-b-0 dark:border-darkTableBorder"
+              class="border-b border-border last:border-b-0"
             >
-              <td class="px-4 py-2.5 font-medium text-lightCardTitle dark:text-darkCardTitle">
+              <td class="px-4 py-2.5 font-medium text-text">
                 {{ row.label }}
               </td>
               <td

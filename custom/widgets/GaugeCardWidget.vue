@@ -31,10 +31,10 @@
           />
         </svg>
 
-        <div class="text-3xl font-semibold tracking-tight tabular-nums text-lightCardTitle dark:text-darkCardTitle">
+        <div class="text-3xl font-semibold tracking-tight tabular-nums text-text">
           {{ gaugeConfig?.value.prefix ?? '' }}{{ formattedValue }}{{ gaugeConfig?.value.suffix ?? '' }}
         </div>
-        <div class="text-sm tabular-nums text-lightCardDescription dark:text-darkCardDescription">
+        <div class="text-sm tabular-nums text-text-muted">
           {{ formattedMinValue }} – {{ formattedMaxValue }}
         </div>
       </div>

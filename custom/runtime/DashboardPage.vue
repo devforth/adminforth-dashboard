@@ -20,7 +20,7 @@
       v-else-if="error"
       class="p-4"
     >
-      <p class="text-sm text-lightDanger dark:text-darkDanger">
+      <p class="text-sm text-danger">
         Failed to load dashboard
       </p>
 
@@ -48,7 +48,7 @@
 
     <p
       v-else
-      class="p-4 text-sm text-lightCardDescription dark:text-darkCardDescription"
+      class="p-4 text-sm text-text-muted"
     >
       Dashboard not found
     </p>

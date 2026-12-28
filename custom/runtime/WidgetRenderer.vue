@@ -9,7 +9,7 @@
 
   <p
     v-else
-    class="text-sm text-lightCardDescription dark:text-darkCardDescription"
+    class="text-sm text-text-muted"
   >
     Edit YAML of this widget to choose what it shows.
   </p>

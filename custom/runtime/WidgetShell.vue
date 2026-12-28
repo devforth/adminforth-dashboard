@@ -1,18 +1,18 @@
 <template>
   <Card
     size="md"
-    class="af-dashboard-widget flex min-h-24 grow shrink basis-[var(--widget-basis)] flex-col overflow-hidden min-w-[var(--widget-min-width)] max-w-[var(--widget-max-width)]"
+    class="af-dashboard-widget flex min-h-24 grow shrink basis-(--widget-basis) flex-col overflow-hidden min-w-(--widget-min-width) max-w-(--widget-max-width)"
     :class="isEditMode ? 'border-dashed' : ''"
     :style="widgetLayoutVars"
   >
     <div class="mb-3 flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <h3 class="af-dashboard-widget-title truncate text-sm font-medium leading-6 text-lightCardTitle dark:text-darkCardTitle">
+        <h3 class="af-dashboard-widget-title truncate text-sm font-medium leading-6 text-text">
           {{ title }}
         </h3>
         <p
           v-if="isEditMode"
-          class="text-xs text-lightCardDescription dark:text-darkCardDescription"
+          class="text-xs text-text-muted"
         >
           {{ typeLabel }}
         </p>

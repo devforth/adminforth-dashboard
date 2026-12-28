@@ -6,10 +6,10 @@
     >
       <div class="grid gap-3">
         <div class="grid gap-1">
-          <div class="text-3xl font-semibold tracking-tight tabular-nums text-lightCardTitle dark:text-darkCardTitle">
+          <div class="text-3xl font-semibold tracking-tight tabular-nums text-text">
             {{ formattedValue }}
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-sm text-lightCardDescription dark:text-darkCardDescription">
+          <div class="flex flex-wrap items-center gap-2 text-sm text-text-muted">
             <span v-if="label">{{ label }}</span>
             <span
               v-if="comparison"
@@ -50,12 +50,12 @@
           </defs>
           <polygon
             v-if="usesSparklineGradient"
-            class="text-lightPrimary dark:text-darkPrimary"
+            class="text-primary"
             :points="sparklineFillPoints"
             :fill="`url(#${sparklineGradientId})`"
           />
           <polyline
-            class="text-lightPrimary dark:text-darkPrimary"
+            class="text-primary"
             :points="sparklinePoints"
             fill="none"
             stroke="currentColor"
@@ -140,7 +140,7 @@ const comparison = computed(() => {
 })
 const comparisonClass = computed(() => {
   if (!comparison.value || comparison.value.value === 0) {
-    return 'border-transparent bg-lightSecondaryDarken text-lightInputIconColor dark:bg-darkSecondaryLighten dark:text-darkInputIconColor'
+    return 'border-transparent bg-surface-hover text-text-muted'
   }
 
   const isGood = comparison.value.positiveIsGood
@@ -148,8 +148,8 @@ const comparisonClass = computed(() => {
     : comparison.value.value < 0
 
   return isGood
-    ? 'border-lightSuccessBorder bg-lightSuccessSoft text-lightSuccess dark:border-darkSuccessBorder dark:bg-darkSuccessSoft dark:text-darkSuccess'
-    : 'border-lightDangerBorder bg-lightDangerSoft text-lightDanger dark:border-darkDangerBorder dark:bg-darkDangerSoft dark:text-darkDanger'
+    ? 'border-success-border bg-success-soft text-success'
+    : 'border-danger-border bg-danger-soft text-danger'
 })
 const sparklineRows = computed(() => widgetData.value?.rows ?? [])
 const sparklineConfig = computed(() => kpiConfig.value?.sparkline)

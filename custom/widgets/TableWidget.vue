@@ -8,13 +8,13 @@
       <!-- the table reaches the edges of the card, so its row lines run through the whole card -->
       <div class="-mx-4 -mb-4 flex min-h-0 flex-1 flex-col">
         <div class="min-h-0 flex-1 overflow-auto">
-          <table class="af-dashboard-table w-full min-w-max border-collapse text-left text-[13px] text-lightTableText dark:text-darkTableText">
-            <thead class="sticky top-0 bg-lightCardBackground dark:bg-darkCardBackground">
+          <table class="af-dashboard-table w-full min-w-max border-collapse text-left text-[13px] text-text-secondary">
+            <thead class="sticky top-0 bg-surface">
               <tr>
                 <th
                   v-for="column in columns"
                   :key="column.field"
-                  class="border-b border-lightTableBorder px-4 py-2 text-xs font-medium text-lightTableHeadingText dark:border-darkTableBorder dark:text-darkTableHeadingText"
+                  class="border-b border-border px-4 py-2 text-xs font-medium text-text-secondary"
                 >
                   {{ column.label }}
                 </th>
@@ -25,7 +25,7 @@
               <tr
                 v-for="(row, index) in tableData!.rows"
                 :key="`${currentPage}-${index}`"
-                class="border-b border-lightTableBorder last:border-b-0 dark:border-darkTableBorder"
+                class="border-b border-border last:border-b-0"
               >
                 <td
                   v-for="column in columns"
@@ -41,7 +41,7 @@
 
         <div
           v-if="pagination"
-          class="flex flex-wrap items-center justify-between gap-2 border-t border-lightTableBorder px-4 py-2 text-sm text-lightTablePaginationText dark:border-darkTableBorder dark:text-darkTablePaginationText"
+          class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2 text-sm text-text-muted"
         >
           <span class="tabular-nums">
             {{ pageStart }}–{{ pageEnd }} of {{ pagination.total }}
@@ -66,7 +66,7 @@
                 type="number"
                 min="1"
                 :max="pagination.totalPages"
-                class="dashboard-table-page-input h-7 rounded-default border border-lightInputBorder bg-lightInputBackground px-1 text-center text-sm text-lightInputText focus:border-lightInputFocusBorder focus:outline-none focus:ring-[3px] focus:ring-lightInputFocusRing dark:border-darkInputBorder dark:bg-darkInputBackground dark:text-darkInputText dark:focus:border-darkInputFocusBorder dark:focus:ring-darkInputFocusRing"
+                class="dashboard-table-page-input h-7 rounded-default border border-border-control bg-surface px-1 text-center text-sm text-text focus:border-primary focus:outline-hidden focus:ring-[3px] focus:ring-ring"
                 :style="{ width: `${currentPageInputWidth}ch` }"
                 :disabled="isFetching"
                 aria-label="Current page"

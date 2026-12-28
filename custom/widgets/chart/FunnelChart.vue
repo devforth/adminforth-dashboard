@@ -40,17 +40,17 @@
             :style="{ backgroundColor: segment.color }"
           />
 
-          <span class="truncate text-lightCardTitle dark:text-darkCardTitle">
+          <span class="truncate text-text">
             {{ segment.shortLabel }}
           </span>
         </div>
 
         <div class="text-right">
-          <div class="font-semibold text-lightCardTitle dark:text-darkCardTitle">
+          <div class="font-semibold text-text">
             {{ formatValue(segment.value, format) }}
           </div>
 
-          <div class="text-xs text-lightCardDescription dark:text-darkCardDescription">
+          <div class="text-xs text-text-muted">
             {{ segment.percentLabel }}
           </div>
         </div>

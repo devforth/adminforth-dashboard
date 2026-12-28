@@ -1,7 +1,7 @@
 <template>
   <div
     ref="editorEl"
-    class="h-[min(500px,55dvh)] w-full overflow-hidden rounded-default border border-lightInputBorder bg-lightInputBackground text-sm dark:border-darkInputBorder dark:bg-darkInputBackground"
+    class="h-[min(500px,55dvh)] w-full overflow-hidden rounded-default border border-border-control bg-surface text-sm"
   />
 </template>
 

@@ -89,14 +89,14 @@
 
       <p
         v-if="editorError"
-        class="mt-2 text-sm text-lightDanger dark:text-darkDanger"
+        class="mt-2 text-sm text-danger"
       >
         {{ editorError }}
       </p>
 
       <ul
         v-if="editorFieldErrors.length"
-        class="mt-2 grid gap-1 text-sm text-lightDanger dark:text-darkDanger"
+        class="mt-2 grid gap-1 text-sm text-danger"
       >
         <li
           v-for="validationError in editorFieldErrors"
@@ -398,10 +398,12 @@ function cloneConfig(config: DashboardConfig): DashboardConfig {
 </script>
 
 <style scoped>
+@reference "@/index.css";
+
 /* Chart colors used by widgets/chart/chart.utils.ts. The series order is validated for color-vision
-   deficiency against the card surfaces (lightCardBackground / darkCardBackground), so keep it when changing values. */
+   deficiency against the card surfaces of both themes (`surface`), so keep it when changing values. */
 .dashboard-runtime {
-  --dashboard-primary: theme('colors.lightPrimary');
+  --dashboard-primary: var(--primary);
   --dashboard-series-1: #2a78d6;
   --dashboard-series-2: #eb6834;
   --dashboard-series-3: #1baf7a;
@@ -413,7 +415,6 @@ function cloneConfig(config: DashboardConfig): DashboardConfig {
 }
 
 .dark .dashboard-runtime {
-  --dashboard-primary: theme('colors.darkPrimary');
   --dashboard-series-1: #3987e5;
   --dashboard-series-2: #d95926;
   --dashboard-series-3: #199e70;

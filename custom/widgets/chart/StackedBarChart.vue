@@ -6,7 +6,7 @@
   >
     <div
       v-if="showLegend"
-      class="flex flex-wrap items-center gap-3 text-xs text-lightCardDescription dark:text-darkCardDescription"
+      class="flex flex-wrap items-center gap-3 text-xs text-text-muted"
       :class="isCompact ? 'justify-start' : 'justify-end'"
     >
       <div
@@ -33,7 +33,7 @@
         role="img"
         :aria-label="xField"
       >
-        <g class="text-lightCardDescription dark:text-darkCardDescription">
+        <g class="text-text-muted">
           <line
             v-for="tick in yTicks"
             :key="tick.y"
@@ -77,7 +77,7 @@
             fill="currentColor"
             font-size="11"
             text-anchor="middle"
-            class="text-lightCardDescription dark:text-darkCardDescription"
+            class="text-text-muted"
           >
             {{ bar.axisLabel }}
           </text>
@@ -88,7 +88,7 @@
     <Teleport to="body">
       <div
         v-if="tooltip"
-        class="pointer-events-none fixed z-[1000] min-w-44 rounded-lg bg-lightDropdownOptionsBackground px-3 py-2 text-xs leading-5 text-lightDropdownOptionsText shadow-popover dark:bg-darkDropdownOptionsBackground dark:text-darkDropdownOptionsText dark:shadow-darkPopover"
+        class="pointer-events-none fixed z-1000 min-w-44 rounded-lg bg-surface-raised px-3 py-2 text-xs leading-5 text-text-secondary shadow-popover"
         :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }"
       >
         <div
