@@ -113,8 +113,9 @@ class ResourceDataAccess {
     const query: DashboardListQuery = {
       resourceId,
       source: 'list',
-      // core can not nest an empty group
-      filters: [getAdminForthFilters(filters)].flat().filter((filter) => !('subFilters' in filter) || filter.subFilters.length),
+      // core can not nest an empty group, only with strictFilters an empty OR group works there and finds nothing
+      filters: [getAdminForthFilters(filters)].flat().filter((filter) => !('subFilters' in filter) || filter.subFilters.length
+        || (filter.operator === 'or' && (this.adminforth.connectors[resource.dataSource] as { strictFilters?: boolean }).strictFilters)),
     };
     const { allowedActions } = await interpretResource(
       this.adminUser,
