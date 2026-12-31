@@ -1,4 +1,5 @@
 import type { ValueFormat } from '../../model/dashboard.types.js'
+import type { ChartWidgetBucketConfig } from './chart.types.js'
 
 export const DEFAULT_WIDGET_HEIGHT = 400
 
@@ -88,6 +89,34 @@ export function getNiceScale(maxValue: number, targetTickCount = 4) {
     max: tickCount * step,
     ticks: Array.from({ length: tickCount + 1 }, (_, index) => index * step),
   }
+}
+
+// Equal buckets with clean borders for a histogram that has none in its config
+export function getDefaultBuckets(values: number[], format?: ValueFormat): ChartWidgetBucketConfig[] {
+  if (!values.length) {
+    return []
+  }
+
+  const min = values.reduce((left, right) => Math.min(left, right))
+  const max = values.reduce((left, right) => Math.max(left, right))
+  const hasOnlyIntegers = values.every(Number.isInteger)
+  const niceStep = max > min ? getNiceScale(max - min, 6).ticks[1] : 1
+  const step = hasOnlyIntegers ? Math.max(niceStep, 1) : niceStep
+  // removes float noise, such as 0.7 / 0.1 = 6.999999999999999
+  const clean = (value: number) => Number(value.toPrecision(12))
+  const firstIndex = Math.floor(clean(min / step))
+  const count = Math.floor(clean(max / step)) - firstIndex + 1
+  const getBorder = (index: number) => clean((firstIndex + index) * step)
+  const formatBorder = (border: number) => format ? formatValue(border, format) : formatChartValue(border, { maximumFractionDigits: 10 })
+
+  return Array.from({ length: count }, (_, index) => ({
+    label: hasOnlyIntegers && step === 1
+      ? formatBorder(getBorder(index))
+      : `${formatBorder(getBorder(index))}–${formatBorder(getBorder(index + 1))}`,
+    // the ends are open, so rounding can not leave out the smallest or the largest value
+    min: index === 0 ? undefined : getBorder(index),
+    max: index === count - 1 ? undefined : getBorder(index + 1),
+  }))
 }
 
 export function getChartYAxisWidth(labels: string[], chartWidth: number) {

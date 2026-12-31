@@ -20,16 +20,9 @@ new DashboardPlugin({
 
 ## Agent approvals
 
-By default, the AI agent asks the user for approval before it changes dashboard settings, group or widget configs, or removes groups and widgets. Set `agentEditsRequireApproval: false` to let it apply these changes without asking:
+The AI agent asks the user for approval before it changes dashboards, groups, or widgets. `editRoles` applies to the agent too.
 
-```ts
-new DashboardPlugin({
-  dashboardConfigsResourceId: 'dashboard_configs',
-  agentEditsRequireApproval: false,
-})
-```
-
-`editRoles` still applies, and MCP clients stop receiving the destructive hint for these tools.
+The `agentEditsRequireApproval` option is deprecated and will be removed in the version for AdminForth v5. With `@adminforth/mcp` 3.7.1 or newer it changes nothing, so remove it from your config.
 
 ## Dashboard Config Shape
 
@@ -78,7 +71,7 @@ Chart widget types:
 | `bar` | Uses `x` and `y`. |
 | `stacked_bar` | Uses `x`, `y`, and `series`. |
 | `funnel` | Uses `label`, `value`, and optional `colors`. Data comes from the same `query` shapes as every other chart. |
-| `histogram` | Uses `x`, `y`, and optional `buckets`. Current histogram runtime support is single-resource only: provide raw rows for the numeric field and let `chart.buckets` derive counts on the frontend. For multi-resource bucket distributions, use `stacked_bar` with `query.source: steps` and `query.bucket`. |
+| `histogram` | Uses `x`, `y`, and optional `buckets`. Without `buckets` the chart makes equal buckets from the smallest to the largest value. Current histogram runtime support is single-resource only: provide raw rows for the numeric field and let `chart.buckets` derive counts on the frontend. For multi-resource bucket distributions, use `stacked_bar` with `query.source: steps` and `query.bucket`. |
 
 ## Query Shape
 
@@ -140,6 +133,8 @@ type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string
 type RelativeDateValue = { now: true } | { now_minus: `${number}${'h' | 'd' | 'w' | 'mo' | 'y'}` }
 type FilterValue = JsonValue | RelativeDateValue
 ```
+
+Several operators in one filter are joined with `and`: `{ field: price, gte: 50, lt: 200 }` is a range. A filter without an operator is rejected when the widget is saved.
 
 Use `filters` for rolling date ranges. Do not hard-code dates for dashboards that should move with time:
 

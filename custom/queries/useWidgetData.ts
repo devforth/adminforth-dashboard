@@ -10,6 +10,7 @@ export function useWidgetData(
   const isLoading = ref(false)
   const isFetching = ref(false)
   const error = ref<unknown>(null)
+  let lastRequestId = 0
   const errorMessage = computed(() => {
     if (error.value instanceof DashboardApiError && error.value.status === 403) {
       return 'You do not have permission to view the data used by this widget.'
@@ -29,6 +30,8 @@ export function useWidgetData(
       return null
     }
 
+    // an answer that arrives after a newer request was sent is dropped
+    const requestId = ++lastRequestId
     isFetching.value = true
     if (data.value === null) {
       isLoading.value = true
@@ -36,15 +39,25 @@ export function useWidgetData(
 
     try {
       const response = await dashboardApi.getDashboardWidgetData(slug.value, widgetId.value, request?.value)
+      if (requestId !== lastRequestId) {
+        return null
+      }
+
       data.value = response
       error.value = null
       return response
     } catch (e) {
+      if (requestId !== lastRequestId) {
+        return null
+      }
+
       error.value = e
       throw e
     } finally {
-      isFetching.value = false
-      isLoading.value = false
+      if (requestId === lastRequestId) {
+        isFetching.value = false
+        isLoading.value = false
+      }
     }
   }
 

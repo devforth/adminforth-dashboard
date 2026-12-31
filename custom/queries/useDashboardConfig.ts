@@ -6,6 +6,7 @@ export function useDashboardConfig(slug: Ref<string>) {
   const isLoading = ref(false)
   const isFetching = ref(false)
   const error = ref<unknown>(null)
+  let lastRequestId = 0
 
   async function refetch() {
     if (!slug.value) {
@@ -14,31 +15,45 @@ export function useDashboardConfig(slug: Ref<string>) {
       return null
     }
 
-    const requestedSlug = slug.value
+    // an answer that arrives after a newer request was sent is dropped
+    const requestId = ++lastRequestId
     isFetching.value = true
     if (data.value === null) {
       isLoading.value = true
     }
 
     try {
-      const response = await dashboardApi.getDashboardConfig(requestedSlug)
-      if (requestedSlug === slug.value) {
-        data.value = response
-        error.value = null
+      const response = await dashboardApi.getDashboardConfig(slug.value)
+      if (requestId !== lastRequestId) {
+        return null
       }
+
+      data.value = response
+      error.value = null
       return response
     } catch (e) {
-      if (requestedSlug === slug.value) error.value = e
+      if (requestId !== lastRequestId) {
+        return null
+      }
+
+      error.value = e
       throw e
     } finally {
-      isFetching.value = false
-      isLoading.value = false
+      if (requestId === lastRequestId) {
+        isFetching.value = false
+        isLoading.value = false
+      }
     }
   }
 
   watch(
     slug,
     () => {
+      // after a rename the page already holds the dashboard under its new slug
+      if (data.value?.slug !== slug.value) {
+        data.value = null
+      }
+
       void refetch()
     },
     { immediate: true },

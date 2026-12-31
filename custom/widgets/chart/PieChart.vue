@@ -111,6 +111,7 @@ const props = withDefaults(defineProps<{
   colors?: string[]
   format?: ValueFormat
   height?: number
+  countRows?: boolean
 }>(), {
   height: 240,
 })
@@ -134,7 +135,6 @@ const size = computed(() => {
 const center = computed(() => size.value / 2)
 const strokeWidth = computed(() => Math.max(Math.round(size.value * 0.12), 18))
 const radius = computed(() => Math.max(size.value / 2 - strokeWidth.value / 2 - 4, 1))
-const shouldCountRows = computed(() => /(^|_)id$/i.test(props.valueField))
 
 const pieRows = computed(() => {
   const groupedRows = new Map<string, { label: string, value: number }>()
@@ -142,7 +142,7 @@ const pieRows = computed(() => {
   for (const row of props.rows) {
     const label = formatChartLabel(row[props.labelField])
     const item = groupedRows.get(label) ?? { label, value: 0 }
-    item.value += shouldCountRows.value ? 1 : toFiniteNumber(row[props.valueField])
+    item.value += props.countRows ? 1 : toFiniteNumber(row[props.valueField])
     groupedRows.set(label, item)
   }
 

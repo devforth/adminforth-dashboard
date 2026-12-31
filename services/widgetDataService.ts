@@ -263,7 +263,27 @@ function createFiltersTools(query: { filters: DashboardQueryFilters }) {
   };
 }
 
+// Agents get the same answer for a resource with options.agent.hiddenFromAgents and for one that does not exist.
+export function getAgentResourceError(
+  adminforth: IAdminForth,
+  query: QueryConfig | undefined,
+  adminUser: AdminUser,
+): string | null {
+  if (!adminUser.executedBy || !query) {
+    return null;
+  }
+
+  const resourceIds = isStepsQuery(query) ? query.steps.map((step) => step.resource) : [query.resource];
+  const notFoundId = resourceIds.find((resourceId) => {
+    const resource = adminforth.config.resources.find((item) => item.resourceId === resourceId);
+    return !resource || resource.options.agent?.hiddenFromAgents;
+  });
+
+  return notFoundId === undefined ? null : `Resource ${notFoundId} not found`;
+}
+
 export type WidgetDataService = {
+  getAgentResourceError: (query: QueryConfig | undefined, adminUser: AdminUser) => string | null;
   getWidgetData: (widget: DashboardWidgetConfig, options: DashboardWidgetDataOptions) => Promise<DashboardWidgetData | null>;
 };
 
@@ -274,6 +294,11 @@ export async function getWidgetData(
 ): Promise<DashboardWidgetData | null> {
   if (!('query' in widget)) {
     return null;
+  }
+
+  const agentResourceError = getAgentResourceError(adminforth, widget.query, options.adminUser);
+  if (agentResourceError) {
+    throw new DashboardWidgetDataAccessError(agentResourceError);
   }
 
   await assertWidgetQueryHasNoBackendOnlyFields(adminforth, widget.query, options.adminUser);
@@ -423,13 +448,13 @@ async function getQueryWidgetData(
   const singleAggregateSelect = getSingleAggregateSelectItem(query);
 
   if (singleAggregateSelect) {
-    return getSingleAggregateWidgetData(adminforth, query, singleAggregateSelect, access);
+    return getSingleAggregateWidgetData(adminforth, query, singleAggregateSelect, variables, access);
   }
 
   const selectedRows = isAggregateQuery(query)
     ? await buildAggregateQueryRows(adminforth, query, variables, access)
     : buildPlainQueryRows(
-      await getResourceRows(adminforth, query.resource, query.filters, getBackendSort(query.order_by), access),
+      await getResourceRows(adminforth, query.resource, query.filters, getBackendSort(query.order_by, [...(query.select ?? []), ...(query.calcs ?? [])]), access),
       query,
       variables,
     );
@@ -555,6 +580,7 @@ async function getSingleAggregateWidgetData(
   adminforth: IAdminForth,
   query: ResourceQueryConfig,
   aggregate: QueryAggregateSelectItem,
+  variables: DashboardVariables,
   access: ResourceDataAccess,
 ): Promise<DashboardWidgetData> {
   const [currentValues = {}] = await getAggregateRows(
@@ -565,15 +591,16 @@ async function getSingleAggregateWidgetData(
     [],
     access,
   );
-  const values: Record<string, unknown> = {
+  const values = buildCalculatedRow({
     [aggregate.as]: currentValues[aggregate.as] ?? 0,
-  };
+  }, [aggregate], query.calcs, variables);
 
   const rows = query.sparkline
-    ? await getSingleAggregateSparklineRows(adminforth, query, aggregate, getAdminForthFilters(query.filters), access)
+    ? await getSingleAggregateSparklineRows(adminforth, query, aggregate, getAdminForthFilters(query.filters), variables, access)
     : [values];
   const columns = Array.from(new Set([
     aggregate.as,
+    ...(query.calcs ?? []).map((item) => item.as),
     ...(query.sparkline ? [query.sparkline.as] : []),
   ]));
 
@@ -590,6 +617,7 @@ async function getSingleAggregateSparklineRows(
   query: ResourceQueryConfig,
   aggregate: QueryAggregateSelectItem,
   filters: DashboardQueryFilters,
+  variables: DashboardVariables,
   access: ResourceDataAccess,
 ) {
   const sparkline = query.sparkline!;
@@ -607,10 +635,10 @@ async function getSingleAggregateSparklineRows(
     access,
   );
 
-  return rows.map((row) => ({
+  return rows.map((row) => buildCalculatedRow({
     ...query.sparkline?.fill_missing,
     ...row,
-  }));
+  }, [aggregate], query.calcs, variables));
 }
 
 async function getResourceRows(
@@ -652,6 +680,17 @@ async function buildAggregateQueryRows(
     effectiveGroupBy,
     access,
   );
+
+  // the rows are keyed by the names from group_by, select can name the same field differently
+  for (const item of select.filter(isFieldSelectItem)) {
+    const group = effectiveGroupBy.find((groupItem) => groupItem.field === item.field && groupItem.grain === item.grain);
+
+    if (group) {
+      rows.forEach((row) => {
+        row[getSelectAlias(item)] ??= row[group.as];
+      });
+    }
+  }
 
   return rows.map((row) => buildCalculatedRow(row, select, query.calcs, variables));
 }
@@ -770,14 +809,26 @@ function compareValues(left: unknown, right: unknown) {
   return String(left ?? '').localeCompare(String(right ?? ''));
 }
 
-function getBackendSort(orderBy: QueryOrderByItem[] | undefined) {
+function getBackendSort(orderBy: QueryOrderByItem[] | undefined, select: QuerySelectItem[] = []) {
   if (!orderBy?.length) {
     return undefined;
   }
 
-  return orderBy.map((order) => order.direction === 'asc'
-    ? Sorts.ASC(order.field)
-    : Sorts.DESC(order.field));
+  const sort: IAdminForthSort[] = [];
+
+  for (const order of orderBy) {
+    const item = select.find((selectItem) => getSelectAlias(selectItem) === order.field);
+
+    if (item && !isFieldSelectItem(item)) {
+      // the database does not know calculated fields, sortRows sorts by them when the rows are built
+      continue;
+    }
+
+    const field = item?.field ?? order.field;
+    sort.push(order.direction === 'asc' ? Sorts.ASC(field) : Sorts.DESC(field));
+  }
+
+  return sort;
 }
 
 function getColumns(rows: Record<string, unknown>[], query: ResourceQueryConfig, isTable: boolean) {
@@ -802,7 +853,7 @@ function isAggregateQuery(query: ResourceQueryConfig) {
 }
 
 function getSingleAggregateSelectItem(query: ResourceQueryConfig) {
-  if (query.group_by?.length || (query.calcs?.length && !query.sparkline)) {
+  if (query.group_by?.length) {
     return undefined;
   }
 
@@ -1037,6 +1088,7 @@ function formatGroupValue(value: unknown, grain: TimeGrain | undefined) {
 
 export function createWidgetDataService(adminforth: IAdminForth): WidgetDataService {
   return {
+    getAgentResourceError: (query, adminUser) => getAgentResourceError(adminforth, query, adminUser),
     getWidgetData: (widget, options) => getWidgetData(adminforth, widget, options),
   };
 }

@@ -17,9 +17,8 @@ export type PluginOptions = {
 	 */
 	viewRoles?: string[];
 	/**
-	 * Whether the AI agent asks the user for approval before it changes dashboards, groups, or widgets.
-	 * When false, MCP clients also stop receiving the destructive hint for these tools.
-	 * Defaults to true.
+	 * @deprecated Will be removed in the version for AdminForth v5. With `@adminforth/mcp` 3.7.1 or newer it changes
+	 * nothing: the AI agent always asks the user for approval before it changes dashboards, groups, or widgets.
 	 */
 	agentEditsRequireApproval?: boolean;
 };

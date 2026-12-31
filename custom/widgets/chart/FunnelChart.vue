@@ -81,6 +81,7 @@ const props = withDefaults(defineProps<{
   colors?: string[]
   format?: ValueFormat
   height?: number
+  countRows?: boolean
 }>(), {
   height: 260,
 })
@@ -98,8 +99,6 @@ const chartHeight = computed(() => {
 })
 const isCompact = computed(() => rootWidth.value > 0 && rootWidth.value < 420)
 
-const shouldCountRows = computed(() => /(^|_)id$/i.test(props.valueField))
-
 const funnelRows = computed(() => {
   const groupedRows = new Map<string, { label: string, value: number }>()
 
@@ -107,7 +106,7 @@ const funnelRows = computed(() => {
     const label = formatChartLabel(row[props.labelField])
     const item = groupedRows.get(label) ?? { label, value: 0 }
 
-    item.value += shouldCountRows.value
+    item.value += props.countRows
       ? 1
       : toFiniteNumber(row[props.valueField])
 

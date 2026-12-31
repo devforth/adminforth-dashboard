@@ -37,6 +37,7 @@
 
     <DashboardRuntime
       v-else-if="dashboard"
+      v-model:is-edit-mode="isEditMode"
       :dashboard-slug="dashboardSlug"
       :dashboard-id="dashboard.id"
       :label="dashboard.label"
@@ -59,10 +60,11 @@
 
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Button, Skeleton } from '@/afcl'
 import websocket from '@/websocket'
+import type { DashboardResponse } from '../api/dashboardApi.js'
 import { getDashboardConfigUpdatedTopic } from '../model/dashboardTopics.js'
 import DashboardRuntime from './DashboardRuntime.vue'
 import { useDashboardConfig } from '../queries/useDashboardConfig.js'
@@ -102,6 +104,9 @@ const {
 const refusal = computed(() => ['Dashboard not found', 'Dashboard access is not allowed']
   .find((message) => message === (error.value as Error | null)?.message))
 
+// kept here, because the runtime is mounted again for every dashboard
+const isEditMode = ref(false)
+
 const canEditDashboard = computed(() => {
   return dashboard.value?.canEdit === true
 })
@@ -124,8 +129,9 @@ function handleDashboardConfigUpdated(data: { slug?: string; revision?: number }
   void refetch()
 }
 
-async function handleDashboardUpdated(updatedDashboard: { slug: string }) {
+async function handleDashboardUpdated(updatedDashboard: DashboardResponse) {
   if (updatedDashboard.slug !== dashboardSlug.value) {
+    dashboard.value = updatedDashboard
     await router.replace(`/dashboard/${updatedDashboard.slug}`)
     return
   }

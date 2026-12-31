@@ -1,4 +1,4 @@
-import { AdminForthPlugin } from "adminforth";
+import { AdminForthPlugin, afLogger } from "adminforth";
 import type { AdminUser, IAdminForth, IHttpServer } from "adminforth";
 import type { PluginOptions } from "./types.js";
 import { randomUUID } from 'crypto';
@@ -49,6 +49,10 @@ export default class DashboardPlugin extends AdminForthPlugin {
       );
     }
 
+    if (this.options.agentEditsRequireApproval !== undefined) {
+      afLogger.warn('DashboardPlugin: agentEditsRequireApproval is deprecated and will be removed in the version for AdminForth v5. With @adminforth/mcp 3.7.1 or newer it changes nothing, the agent always asks for approval. Remove this option');
+    }
+
     // Keep the resource usable for manual dashboard management, but apply the same
     // editRoles authorization to AdminForth's generic resource REST endpoints.
     const allowedForDashboardEditor = async ({ adminUser }: { adminUser: AdminUser }) => (
@@ -86,9 +90,14 @@ export default class DashboardPlugin extends AdminForthPlugin {
               icon: DASHBOARD_MENU_ICON,
               open: true,
               children: dashboards.map((dashboard: any) => {
-                const config = typeof dashboard.config === 'string'
-                  ? JSON.parse(dashboard.config)
-                  : dashboard.config;
+                let config = dashboard.config;
+                if (typeof config === 'string') {
+                  try {
+                    config = JSON.parse(config);
+                  } catch {
+                    config = null; // one broken dashboard must not remove the whole menu
+                  }
+                }
 
                 return {
                   itemId: `dashboard-${dashboard.id}`,

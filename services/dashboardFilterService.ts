@@ -66,6 +66,20 @@ export function mergeFilters(...filters: Array<FilterExpression | DashboardQuery
   return merged.length === 1 ? merged[0] : merged;
 }
 
+export function findFieldWithoutOperator(filters: FilterExpression | undefined): string | undefined {
+  if (!filters) {
+    return undefined;
+  }
+
+  const group = Array.isArray(filters) ? filters : 'and' in filters ? filters.and : 'or' in filters ? filters.or : undefined;
+
+  if (group) {
+    return group.map(findFieldWithoutOperator).find((field) => field !== undefined);
+  }
+
+  return isDashboardFilterExpression(filters) ? undefined : (filters as { field: string }).field;
+}
+
 function isDashboardFilterExpression(value: unknown): value is FilterExpression {
   if (Array.isArray(value)) {
     return true;
@@ -102,13 +116,13 @@ function toAdminForthFilter(filter: FilterExpression): IAdminForthSingleFilter |
     return Filters.OR(filter.or.map((item) => toAdminForthFilter(item)));
   }
 
-  for (const [operator, createFilter] of Object.entries(FILTER_OPERATORS)) {
-    if (Object.prototype.hasOwnProperty.call(filter, operator)) {
-      return createFilter(filter.field, resolveFilterValue(filter[operator as keyof typeof FILTER_OPERATORS]));
-    }
-  }
+  const conditions = Object.entries(FILTER_OPERATORS)
+    .filter(([operator]) => Object.prototype.hasOwnProperty.call(filter, operator))
+    .map(([operator, createFilter]) => (
+      createFilter(filter.field, resolveFilterValue(filter[operator as keyof typeof FILTER_OPERATORS]))
+    ));
 
-  return Filters.AND([]);
+  return conditions.length === 1 ? conditions[0] : Filters.AND(conditions);
 }
 
 function resolveFilterValue(value: unknown): unknown {

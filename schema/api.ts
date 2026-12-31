@@ -74,10 +74,13 @@ export const SetDashboardConfigRequestZodSchema = z.object({
   config: EditableDashboardConfigZodSchema,
 }).strict()
 
-export const GetSlugsResponseZodSchema = z.array(z.object({
-  slug: z.string(),
-  label: z.string(),
-}))
+export const GetSlugsResponseZodSchema = z.union([
+  z.array(z.object({
+    slug: z.string(),
+    label: z.string(),
+  })),
+  DashboardErrorResponseZodSchema,
+])
 
 export const GroupIdRequestZodSchema = z.object({
   slug: z.string(),

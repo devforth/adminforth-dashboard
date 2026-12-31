@@ -8,6 +8,7 @@ import type {
   GaugeCardWidgetConfig,
   KpiCardWidgetConfig,
   PivotTableWidgetConfig,
+  QueryConfig,
   TableWidgetConfig,
 } from '../custom/model/dashboard.types.js';
 import {
@@ -30,6 +31,7 @@ import {
   WidgetIdRequestZodSchema,
 } from '../schema/api.js';
 import type { DashboardRecord, PersistedDashboardResponse } from '../services/dashboardConfigService.js';
+import { findFieldWithoutOperator } from '../services/dashboardFilterService.js';
 import { DashboardWidgetDataAccessError } from '../services/widgetDataService.js';
 
 type ConfigurableWidgetConfig =
@@ -61,6 +63,7 @@ type WidgetEndpointsContext = {
     slug: string,
     mutateConfig: (config: DashboardConfig, dashboard: DashboardRecord) => DashboardConfig | null | Promise<DashboardConfig | null>,
   ) => Promise<PersistedDashboardResponse | null>;
+  getAgentResourceError: (query: QueryConfig | undefined, adminUser: AdminUser) => string | null;
   getWidgetData: (
     widget: DashboardWidgetConfig,
     options: {
@@ -77,8 +80,24 @@ type WidgetEndpointsContext = {
   ) => Promise<unknown>;
 };
 
+function getFilterError({ query }: ConfigurableWidgetConfig) {
+  // an empty widget has no query
+  if (!query) {
+    return null;
+  }
+
+  const sources = query.source === 'steps' ? query.steps : [query];
+  const field = sources
+    .flatMap((source) => [source.filters, ...(source.select ?? []).map((item) => 'agg' in item ? item.filters : undefined)])
+    .map(findFieldWithoutOperator)
+    .find((item) => item !== undefined);
+
+  return field === undefined ? null : `Filter on field "${field}" has no operator, add one such as eq, gte or in`;
+}
+
 async function replaceWidgetConfig(
   ctx: WidgetEndpointsContext,
+  adminUser: AdminUser,
   slug: string,
   widgetId: string,
   widgetConfig: ConfigurableWidgetConfig,
@@ -89,6 +108,11 @@ async function replaceWidgetConfig(
 
     if (!widget) {
       mutationError = 'Dashboard widget not found';
+      return null;
+    }
+
+    mutationError = ctx.getAgentResourceError(widgetConfig.query, adminUser);
+    if (mutationError) {
       return null;
     }
 
@@ -140,8 +164,16 @@ function registerConfigureWidgetEndpoint(
       }
 
       const request = body as ConfigureWidgetRequest;
+      const filterError = getFilterError(request.config);
+
+      if (filterError) {
+        response.setStatus(400);
+        return { ok: false, error: filterError };
+      }
+
       const { updatedDashboard, mutationError } = await replaceWidgetConfig(
         ctx,
+        adminUser,
         request.slug,
         request.widgetId,
         request.config,
@@ -351,7 +383,14 @@ export function registerWidgetEndpoints(
       }
 
       const request = body as ConfigureWidgetRequest;
-      const { updatedDashboard, mutationError } = await replaceWidgetConfig(ctx, request.slug, request.widgetId, request.config);
+      const filterError = getFilterError(request.config);
+
+      if (filterError) {
+        response.setStatus(400);
+        return { ok: false, error: filterError };
+      }
+
+      const { updatedDashboard, mutationError } = await replaceWidgetConfig(ctx, adminUser, request.slug, request.widgetId, request.config);
 
       if (!updatedDashboard) {
         response.setStatus(404);
